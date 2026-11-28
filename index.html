@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Nova Day's — 19th Nova Hidup</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&amp;family=Cinzel:wght@400;600;700;800&amp;family=Great+Vibes&amp;family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+    :root {
+      --bg-midnight: #090B2B;
+      --bg-deep-indigo: #12133a;
+      --purple-accent: #55458C;
+      --lavender: #A99BD8;
+      --soft-cream: #FFF4E8;
+      --warm-gold: #F6C76A;
+      --card-bg: rgba(22, 24, 60, 0.65);
+      --card-border: rgba(169, 155, 216, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-midnight);
+      color: var(--soft-cream);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Starlight Background */
+    #stars-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Ambient Nebulas */
+    .nebula-glow {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 1;
+      transition: all 1s ease;
+    }
+    .nebula-1 {
+      top: 10%;
+      right: 15%;
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, #55458C 0%, transparent 70%);
+    }
+    .nebula-2 {
+      bottom: 15%;
+      left: 10%;
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle, #2b1f5c 0%, transparent 70%);
+    }
+
+    /* Audio Pill */
+    .audio-player-pill {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 100;
+      background: rgba(26, 28, 68, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(246, 199, 106, 0.3);
+      padding: 8px 16px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--warm-gold);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+    }
+    .audio-player-pill:hover {
+      background: rgba(43, 46, 102, 0.9);
+      border-color: var(--warm-gold);
+      transform: translateY(-1px);
+    }
+    .music-bar {
+      display: inline-block;
+      width: 3px;
+      height: 12px;
+      background: var(--warm-gold);
+      border-radius: 2px;
+      animation: musicBar 1.2s infinite ease-in-out;
+    }
+    .music-bar:nth-child(2) { animation-delay: 0.2s; height: 16px; }
+    .music-bar:nth-child(3) { animation-delay: 0.4s; height: 10px; }
+    .paused .music-bar { animation: none; height: 4px; }
+    @keyframes musicBar {
+      0%, 100% { transform: scaleY(0.4); }
+      50% { transform: scaleY(1); }
+    }
+
+    /* Step / Page Containers */
+    .page-container {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 70px 20px 40px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(18px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.8s;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+    }
+    .page-container.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      position: relative;
+    }
+
+    /* Typography Classes */
+    .font-serif { font-family: 'Playfair Display', serif; }
+    .font-cinzel { font-family: 'Cinzel', serif; }
+    .font-script { font-family: 'Great Vibes', cursive; }
+    .font-alex { font-family: 'Alex Brush', cursive; }
+
+    /* Buttons */
+    .btn-gold {
+      background: linear-gradient(135deg, #F6C76A 0%, #e0ad42 100%);
+      color: #0c0e27;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.05em;
+      padding: 14px 32px;
+      border-radius: 9999px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 0 25px rgba(246, 199, 106, 0.35);
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    .btn-gold:hover {
+      box-shadow: 0 0 35px rgba(246, 199, 106, 0.6);
+      transform: translateY(-2px) scale(1.02);
+    }
+    .btn-subtle {
+      background: rgba(169, 155, 216, 0.15);
+      border: 1px solid rgba(169, 155, 216, 0.3);
+      color: #FFF4E8;
+      padding: 12px 28px;
+      border-radius: 9999px;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+    .btn-subtle:hover {
+      background: rgba(169, 155, 216, 0.3);
+      border-color: rgba(246, 199, 106, 0.6);
+      color: var(--warm-gold);
+    }
+
+    /* Glass Cards */
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ================================================= */
+    /* PAGE 1: COUNTDOWN                                 */
+    /* ================================================= */
+    .countdown-box {
+      background: rgba(18, 20, 52, 0.7);
+      border: 1px solid rgba(169, 155, 216, 0.2);
+      border-radius: 18px;
+      padding: 20px 16px;
+      min-width: 90px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    @media (min-width: 640px) {
+      .countdown-box { min-width: 125px; padding: 26px 20px; }
+    }
+    .countdown-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--warm-gold);
+      text-shadow: 0 0 16px rgba(246, 199, 106, 0.45);
+      line-height: 1;
+    }
+    @media (min-width: 640px) {
+      .countdown-val { font-size: 3.2rem; }
+    }
+
+    /* ================================================= */
+    /* PAGE 2: CANDLE INTERACTION                        */
+    /* ================================================= */
+    .candle-scene {
+      position: relative;
+      width: 180px;
+      height: 280px;
+      margin: 30px auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .candle-body {
+      width: 32px;
+      height: 180px;
+      border-radius: 8px 8px 4px 4px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #4c3a7a,
+        #4c3a7a 12px,
+        #f49bc5 12px,
+        #f49bc5 22px,
+        #A99BD8 22px,
+        #A99BD8 32px
+      );
+      box-shadow: inset -4px 0 8px rgba(0,0,0,0.4), 0 10px 30px rgba(0,0,0,0.5);
+      position: relative;
+    }
+    .candle-wick {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 3px;
+      height: 16px;
+      background: #333;
+      border-radius: 2px;
+    }
+    .candle-flame-wrap {
+      position: absolute;
+      top: -46px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 48px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.5s ease;
+    }
+    .flame {
+      width: 22px;
+      height: 38px;
+      background: radial-gradient(ellipse at 50% 80%, #fff7b3 0%, #ffbc42 40%, #ff5722 80%, transparent 100%);
+      border-radius: 50% 50% 35% 35% / 60% 60% 40% 40%;
+      box-shadow: 0 0 25px #ffbc42, 0 0 55px rgba(255, 188, 66, 0.6);
+      animation: flicker 1.8s infinite ease-in-out alternate;
+      transform-origin: 50% 90%;
+    }
+    @keyframes flicker {
+      0% { transform: scale(1) rotate(-1deg); }
+      30% { transform: scale(1.06, 0.95) rotate(1deg); }
+      60% { transform: scale(0.96, 1.05) rotate(-2deg); }
+      100% { transform: scale(1.02, 1.01) rotate(1deg); }
+    }
+    .smoke-puff {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 10px;
+      background: rgba(220, 220, 240, 0.7);
+      border-radius: 50%;
+      filter: blur(5px);
+      opacity: 0;
+      pointer-events: none;
+    }
+    @keyframes smokeAnim {
+      0% { opacity: 0.9; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -60px) scale(3.5); filter: blur(12px); }
+    }
+
+    /* ================================================= */
+    /* PAGE 3: BIRTHDAY LETTER & PHOTO                   */
+    /* ================================================= */
+    .photo-planet-frame {
+      position: relative;
+      width: 260px;
+      height: 260px;
+    }
+    @media (min-width: 768px) {
+      .photo-planet-frame { width: 330px; height: 330px; }
+    }
+    .photo-circle {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid rgba(246, 199, 106, 0.5);
+      box-shadow: 0 0 40px rgba(169, 155, 216, 0.3);
+      display: block;
+    }
+    .orbit-ring {
+      position: absolute;
+      inset: -16px;
+      border-radius: 50%;
+      border: 1px dashed rgba(246, 199, 106, 0.35);
+      animation: rotateOrbit 30s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes rotateOrbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Scrollable Letter Card */
+    .letter-scroll-area {
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--warm-gold) rgba(255,255,255,0.05);
+    }
+    .letter-scroll-area::-webkit-scrollbar {
+      width: 5px;
+    }
+    .letter-scroll-area::-webkit-scrollbar-thumb {
+      background: var(--warm-gold);
+      border-radius: 4px;
+    }
+
+    /* ================================================= */
+    /* PAGE 4: LITTLE MEMORIES VIDEO GALLERY             */
+    /* ================================================= */
+    .video-card {
+      background: rgba(22, 24, 60, 0.7);
+      border: 1px solid rgba(169, 155, 216, 0.25);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: all 0.35s ease;
+      position: relative;
+    }
+    .video-card:hover {
+      border-color: var(--warm-gold);
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px rgba(85, 69, 140, 0.35);
+    }
+    .video-thumb-container {
+      position: relative;
+      aspect-ratio: 16/9;
+      background: #0d0f2b;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.85;
+      transition: transform 0.4s ease;
+    }
+    .video-card:hover .video-thumb-img {
+      transform: scale(1.05);
+    }
+    .play-trigger {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      background: rgba(246, 199, 106, 0.9);
+      color: #090B2B;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(246, 199, 106, 0.6);
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+    .play-trigger:hover {
+      transform: scale(1.15);
+    }
+
+    /* ================================================= */
+    /* PAGE 5 & 6 SPECIAL DETAILS                        */
+    /* ================================================= */
+    .glowing-moon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      box-shadow: -10px 10px 0 2px var(--warm-gold), 0 0 35px rgba(246, 199, 106, 0.4);
+      margin-bottom: 24px;
+      display: inline-block;
+    }
+    .heart-pulse {
+      animation: heartbeat 2s infinite ease-in-out;
+      display: inline-block;
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+  </style>
+</head>
+<body>
+<!-- Background Stars Canvas -->
+<canvas id="stars-canvas"></canvas>
+<!-- Ambient Glow -->
+<div class="nebula-glow nebula-1"></div>
+<div class="nebula-glow nebula-2"></div>
+<!-- Music Pill -->
+<div class="audio-player-pill" id="musicToggleBtn" title="Play / Pause Melodi Ulang Tahun">
+<div class="music-bar"></div>
+<div class="music-bar"></div>
+<div class="music-bar"></div>
+<span id="musicStatusText" style="margin-left: 4px;">KLIK MUSIC</span>
+<i data-lucide="volume-2" style="width: 15px; height: 15px; margin-left: 2px;"></i>
+</div>
+<!-- Audio Element -->
+<audio id="bgAudio" loop preload="auto">
+    <source src="assets/lagu.mpeg" type="audio/mpeg"/>
+</audio>
+<!-- ========================================================================= -->
+<!-- PAGE 1: THE COUNTDOWN                                                    -->
+<!-- ========================================================================= -->
+<section class="page-container active" id="page1">
+<div style="max-width: 860px; text-align: center; margin: auto;">
+<div style="display: inline-flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--lavender); margin-bottom: 14px; background: rgba(169, 155, 216, 0.1); padding: 6px 18px; border-radius: 9999px; border: 1px solid rgba(169, 155, 216, 0.25);">
+<span>✦</span> SECUIL SURPRISE UNTUK NOVA <span>✦</span>
+</div>
+
+<h1 class="font-cinzel" style="font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 700; color: #FFF4E8; text-shadow: 0 0 35px rgba(246, 199, 106, 0.3); margin-bottom: 8px;">
+        NOVA AMELIA DAY’S
+      </h1>
+<!-- Countdown Grid -->
+<div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 25px; flex-wrap: wrap;">
+<div class="countdown-box">
+<div class="countdown-val" id="cdDays">00</div>
+<div style="font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--lavender); margin-top: 6px;">DAYS</div>
+</div>
+<div class="countdown-box">
+<div class="countdown-val" id="cdHours">00</div>
+<div style="font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--lavender); margin-top: 6px;">HOURS</div>
+</div>
+<div class="countdown-box">
+<div class="countdown-val" id="cdMinutes">00</div>
+<div style="font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--lavender); margin-top: 6px;">MINUTES</div>
+</div>
+<div class="countdown-box">
+<div class="countdown-val" id="cdSeconds">00</div>
+<div style="font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--lavender); margin-top: 6px;">SECONDS</div>
+</div>
+</div>
+<div style="font-size: 12px; color: var(--lavender); margin-bottom: 28px; opacity: 0.85;">
+<span style="color: var(--warm-gold);">●</span> Hanya Bisa dibuka pada: 29 November 2026, 00:00 WIB
+      </div>
+<!-- Action Button Area -->
+<div id="page1ButtonWrap" style="min-height: 60px;">
+    <button
+        class="btn-gold"
+        id="btnOpenSurprise"
+        onclick="goToPage(2)"
+        style="display: none;"
+    >
+        <span>OPEN YOUR SURPRISE ✦</span>
+        <i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
+    </button>
+
+    <p id="waitingMessage" style="color: var(--lavender); font-size: 13px;">
+        
+    </p>
+</div>
+<p style="font-size: 13px; color: rgba(255, 244, 232, 0.65); margin-top: 24px; font-style: italic;">
+        ♡ Sesuatu yang istimewa dirancang khusus untuk orang yang istimewa.
+      </p>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- PAGE 2: MAKE A WISH (INTERACTIVE CANDLE)                                 -->
+<!-- ========================================================================= -->
+<section class="page-container" id="page2">
+<div style="max-width: 680px; text-align: center; margin: auto;">
+<div style="display: inline-flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--warm-gold); margin-bottom: 12px;">
+<i data-lucide="sparkles" style="width: 14px; height: 14px;"></i>
+<span>DOA YANG BAIK BAIK</span>
+<i data-lucide="sparkles" style="width: 14px; height: 14px;"></i>
+</div>
+<h1 class="font-serif" style="font-size: clamp(2.4rem, 5.5vw, 3.8rem); font-weight: 700; color: #FFF4E8; margin-bottom: 4px;">
+        Make a wish..
+      </h1>
+<p class="font-script" style="font-size: clamp(1.6rem, 3.8vw, 2.3rem); color: var(--lavender); margin-bottom: 10px;">
+        .. dan tiup lilinnya
+      </p>
+<div id="candleInstruction" style="display: inline-block; font-size: 12px; letter-spacing: 0.1em; color: var(--warm-gold); background: rgba(246, 199, 106, 0.12); border: 1px solid rgba(246, 199, 106, 0.3); padding: 5px 16px; border-radius: 999px;">
+        ● Klik api untuk melepaskan keinginanmu
+      </div>
+<!-- Interactive Candle Graphic -->
+<div class="candle-scene">
+<!-- Flame container -->
+<div class="candle-flame-wrap" id="candleFlameWrap" onclick="blowCandle()">
+<div class="flame" id="flameElem"></div>
+</div>
+<div class="smoke-puff" id="smokePuff"></div>
+<!-- Wick & Candle Body -->
+<div class="candle-body">
+<div class="candle-wick"></div>
+</div>
+</div>
+<!-- After-Blow Wish Reveal -->
+<div id="wishRevealedBox" style="display: none; opacity: 0; transition: opacity 0.8s ease; margin-top: 15px;">
+<p class="font-serif" style="font-size: clamp(1.2rem, 3vw, 1.6rem); color: var(--warm-gold); font-style: italic; margin-bottom: 24px;">
+          “Segala Doa Yang Baik Adanya, Untukmu Dan Mimpimu yang Mulia Novv.”
+        </p>
+<button class="btn-gold" onclick="goToPage(3)">
+<span>CONTINUE ✦</span>
+<i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
+</button>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- PAGE 3: HAPPY BIRTHDAY NOVA (THE LETTER & PHOTO)                         -->
+<!-- ========================================================================= -->
+<section class="page-container" id="page3">
+<div style="max-width: 1060px; width: 100%; margin: auto;">
+<!-- Top header line -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 12px;">
+<button class="btn-subtle" onclick="goToPage(2)" style="padding: 6px 18px; font-size: 12px;">
+<i data-lucide="arrow-left" style="width: 14px; height: 14px;"></i> BACK
+        </button>
+<div style="font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--lavender);">
+          
+        </div>
+</div>
+<!-- Main Layout: Photo + Letter -->
+<div style="display: grid; grid-template-columns: 1fr; gap: 30px; align-items: center;">
+<style>
+          @media (min-width: 900px) {
+            .page3-grid {
+              display: grid !important;
+              grid-template-columns: 360px 1fr !important;
+              gap: 40px !important;
+            }
+          }
+        </style>
+<div class="page3-grid" style="display: flex; flex-direction: column; align-items: center;">
+<!-- Photo Column -->
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center;">
+<div class="photo-planet-frame">
+<div class="orbit-ring"></div>
+<!-- Curated Warm Portrait of Nova and Loved One -->
+<img
+    alt="Nova Amelia Putri"
+    class="photo-circle"
+    src="assets/foto.jpeg"
+/>
+<!-- Tiny saturn badge -->
+<div style="position: absolute; bottom: 8px; right: 12px; background: rgba(18, 20, 52, 0.9); border: 1px solid var(--warm-gold); border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(246, 199, 106, 0.4);">
+                🪐
+              </div>
+</div>
+<div style="margin-top: 18px;">
+<h2 class="font-cinzel" style="font-size: 1.6rem; color: #FFF4E8; font-weight: 700;">Nova Amelia Putri</h2>
+<p style="font-size: 12px; color: var(--lavender); letter-spacing: 0.15em; text-transform: uppercase; margin-top: 4px;">
+                
+              </p>
+</div>
+</div>
+<!-- Letter Column -->
+<div class="glass-card" style="padding: 28px 24px; position: relative;">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid rgba(169, 155, 216, 0.2); padding-bottom: 10px;">
+<span style="font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--lavender);">
+                
+              </span>
+<span style="font-size: 11px; color: var(--warm-gold); background: rgba(246, 199, 106, 0.15); padding: 3px 12px; border-radius: 999px;">
+                ✦ Happy Birthday
+              </span>
+</div>
+<h3 class="font-serif" style="font-size: 1.8rem; color: var(--warm-gold); margin-bottom: 12px;">
+              Untuk Nova
+            </h3>
+<!-- Verbatim Long Message Scrollable -->
+<div class="letter-scroll-area">
+<p style="font-size: 14.5px; line-height: 1.85; color: #FFF4E8; margin-bottom: 14px; font-weight: 600;">
+                Selamat Datang di Sembilan Belas.
+              </p>
+<p style="font-size: 14px; line-height: 1.8; color: rgba(255, 244, 232, 0.9); margin-bottom: 14px;">
+                Semoga langkah-langkahmu ke depan selalu dipeluk oleh ketenangan yang lapang.
+              </p>
+<p style="font-size: 14px; line-height: 1.8; color: rgba(255, 244, 232, 0.9); margin-bottom: 14px;">
+                Semoga di dunia yang luas ini, selalu ada jiwa-jiwa tulus yang diam-diam mengangkat tangan mereka ke langit, mengetuk pintu kemurahan Tuhan, khusus untuk memohonkan kebaikan atas nasib dan jalan hidupmu nov.
+              </p>
+<p style="font-size: 14px; line-height: 1.8; color: rgba(255, 244, 232, 0.9); margin-bottom: 14px;">
+                Jangan takut untuk memulai kembali, ya. Karena kamu manusia baik.
+              </p>
+<p style="font-size: 14px; line-height: 1.8; color: rgba(255, 244, 232, 0.9); margin-bottom: 14px;">
+                Tentu manusia baik sepertimu akan dipertemukan dengan yang baik juga. Yang akan saling merayakan satu sama lain. Tidak pernah membiarkanmu merasa sendiri, tidak selalu bertengkar dan membiarkan mu meminta maaf berulang kali.
+              </p>
+<p style="font-size: 14px; line-height: 1.8; color: rgba(255, 244, 232, 0.9); margin-bottom: 14px;">
+                novv Jadi baik yaa sayang,,, bukan karena semua orang baik padamu, tapi karena dirimu sendiri sudah berdamai dengan hatimu.
+              </p>
+<p style="font-size: 14px; line-height: 1.8; color: rgba(255, 244, 232, 0.9); margin-bottom: 14px;">
+                Karena pada akhirnya, kita akan pulang hanya dengan membawa nama baik, bukan dengan harta yang paling banyak.
+              </p>
+<p style="font-size: 14px; line-height: 1.8; color: rgba(255, 244, 232, 0.9); margin-bottom: 14px;">
+                Mba Janji, di hadapan Tuhan, mba akan selalu berdoa untuk kebahagiaan dan kejayaanmu selalu.
+              </p>
+<p style="font-size: 14px; line-height: 1.8; color: rgba(255, 244, 232, 0.9); margin-bottom: 14px;">
+                Semoga, pilihanmu tak salah. semoga Nova tidak pernah bertemu Rasa sakit.
+              </p>
+<p style="font-size: 14.5px; line-height: 1.85; color: var(--warm-gold); margin-bottom: 16px; font-weight: 500;">
+                Berbahagia lah, demi hidupmu, aku, dan segala mimpimu yang mulia.
+              </p>
+<div style="text-align: right; margin-top: 18px; padding-top: 10px; border-top: 1px dashed rgba(169, 155, 216, 0.3);">
+<p class="font-script" style="font-size: 1.8rem; color: var(--warm-gold);">
+                  With love, always ♡
+                </p>
+</div>
+</div>
+<!-- Next button -->
+<div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+<button class="btn-gold" onclick="goToPage(4)">
+<span>NEXT MEMORY</span>
+<i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- PAGE 4: LITTLE MEMORIES (VIDEO GALLERY)                                  -->
+<!-- ========================================================================= -->
+<section class="page-container" id="page4">
+<div style="max-width: 1100px; width: 100%; margin: auto;">
+<!-- Top header -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+<button class="btn-subtle" onclick="goToPage(3)" style="padding: 6px 18px; font-size: 12px;">
+<i data-lucide="arrow-left" style="width: 14px; height: 14px;"></i> BACK
+        </button>
+<div style="text-align: center;">
+<h2 class="font-serif" style="font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; color: #FFF4E8;">
+            Little Memories
+          </h2>
+<p class="font-script" style="font-size: 1.6rem; color: var(--warm-gold);">
+            “Semua Layak Dikenang.”
+          </p>
+</div>
+<div style="width: 75px;"></div>
+</div>
+<!-- 5 Video Slots Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 30px;">
+<!-- Slot 1 -->
+<div class="video-card">
+<div class="video-thumb-container">
+<img alt="Memory 1" class="video-thumb-img" src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<div class="play-trigger" onclick="playMockVideo('Video 1', 'assets/video1.mp4')">
+<i data-lucide="play" style="fill: #090B2B; width: 22px; height: 22px; margin-left: 2px;"></i>
+</div>
+<span style="position: absolute; bottom: 8px; right: 10px; background: rgba(0,0,0,0.7); font-size: 11px; padding: 2px 8px; border-radius: 4px; color: var(--lavender);">01:42</span>
+</div>
+<div style="padding: 16px;">
+<div style="font-size: 11px; color: var(--warm-gold); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px;">CLIP 01</div>
+<h4 class="font-serif" style="font-size: 1.15rem; color: #FFF4E8; margin-bottom: 6px;"></h4>
+<p class="font-script" style="font-size: 1.25rem; color: var(--lavender);"></p>
+</div>
+</div>
+<!-- Slot 2 -->
+<div class="video-card">
+<div class="video-thumb-container">
+<img alt="Memory 2" class="video-thumb-img" src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<div class="play-trigger" onclick="playMockVideo('Video 2', 'assets/video2.mp4')">
+<i data-lucide="play" style="fill: #090B2B; width: 22px; height: 22px; margin-left: 2px;"></i>
+</div>
+<span style="position: absolute; bottom: 8px; right: 10px; background: rgba(0,0,0,0.7); font-size: 11px; padding: 2px 8px; border-radius: 4px; color: var(--lavender);">02:15</span>
+</div>
+<div style="padding: 16px;">
+<div style="font-size: 11px; color: var(--warm-gold); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px;">CLIP 02</div>
+<h4 class="font-serif" style="font-size: 1.15rem; color: #FFF4E8; margin-bottom: 6px;"></h4>
+<p class="font-script" style="font-size: 1.25rem; color: var(--lavender);"></p>
+</div>
+</div>
+<!-- Slot 3 -->
+<div class="video-card">
+<div class="video-thumb-container">
+<img alt="Memory 3" class="video-thumb-img" src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<div class="play-trigger" onclick="playMockVideo('Video 3', 'assets/video3.mp4')">
+<i data-lucide="play" style="fill: #090B2B; width: 22px; height: 22px; margin-left: 2px;"></i>
+</div>
+<span style="position: absolute; bottom: 8px; right: 10px; background: rgba(0,0,0,0.7); font-size: 11px; padding: 2px 8px; border-radius: 4px; color: var(--lavender);">00:58</span>
+</div>
+<div style="padding: 16px;">
+<div style="font-size: 11px; color: var(--warm-gold); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px;">CLIP 03</div>
+<h4 class="font-serif" style="font-size: 1.15rem; color: #FFF4E8; margin-bottom: 6px;"></h4>
+<p class="font-script" style="font-size: 1.25rem; color: var(--lavender);"></p>
+</div>
+</div>
+<!-- Slot 4 -->
+<div class="video-card">
+<div class="video-thumb-container">
+<img alt="Memory 4" class="video-thumb-img" src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<div class="play-trigger" onclick="playMockVideo('Video 4', 'assets/video4.mp4')">
+<i data-lucide="play" style="fill: #090B2B; width: 22px; height: 22px; margin-left: 2px;"></i>
+</div>
+<span style="position: absolute; bottom: 8px; right: 10px; background: rgba(0,0,0,0.7); font-size: 11px; padding: 2px 8px; border-radius: 4px; color: var(--lavender);">03:04</span>
+</div>
+<div style="padding: 16px;">
+<div style="font-size: 11px; color: var(--warm-gold); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px;">CLIP 04</div>
+<h4 class="font-serif" style="font-size: 1.15rem; color: #FFF4E8; margin-bottom: 6px;"></h4>
+<p class="font-script" style="font-size: 1.25rem; color: var(--lavender);"></p>
+</div>
+</div>
+<!-- Slot 5 -->
+<div class="video-card">
+<div class="video-thumb-container">
+<img alt="Memory 5" class="video-thumb-img" src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<div class="play-trigger" onclick="playMockVideo('Video 5', 'assets/video5.mp4')">
+<i data-lucide="play" style="fill: #090B2B; width: 22px; height: 22px; margin-left: 2px;"></i>
+</div>
+<span style="position: absolute; bottom: 8px; right: 10px; background: rgba(0,0,0,0.7); font-size: 11px; padding: 2px 8px; border-radius: 4px; color: var(--lavender);">02:40</span>
+</div>
+<div style="padding: 16px;">
+<div style="font-size: 11px; color: var(--warm-gold); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px;">CLIP 05</div>
+<h4 class="font-serif" style="font-size: 1.15rem; color: #FFF4E8; margin-bottom: 6px;"></h4>
+<p class="font-script" style="font-size: 1.25rem; color: var(--lavender);"></p>
+</div>
+</div>
+</div>
+<!-- Closing Note & Next Button -->
+<div style="text-align: center; margin-top: 15px;">
+<p class="font-serif" style="font-size: clamp(1.2rem, 3vw, 1.6rem); color: #FFF4E8; font-style: italic; margin-bottom: 20px;">
+          “Dan semua momen layak untuk abadi selamanya.”
+        </p>
+<button class="btn-gold" onclick="goToPage(5)">
+<span>ONE LAST THING</span>
+<i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+</button>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- PAGE 5: A LITTLE APOLOGY                                                 -->
+<!-- ========================================================================= -->
+<section class="page-container" id="page5">
+<div style="max-width: 660px; width: 100%; text-align: center; margin: auto;">
+<div class="glowing-moon"></div>
+<div class="glass-card" style="padding: 45px 30px; position: relative;">
+<p style="font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--lavender); margin-bottom: 12px;">
+          ✦ BEFORE YOU GO... ✦
+        </p>
+<h2 class="font-serif" style="font-size: clamp(2rem, 4vw, 2.8rem); color: var(--warm-gold); margin-bottom: 30px;">
+          One Little Thing
+        </h2>
+<!-- Verbatim Apology Copy with breathing room -->
+<p class="font-script" style="font-size: clamp(1.7rem, 4.5vw, 2.5rem); line-height: 1.65; color: #FFF4E8; margin-bottom: 35px; padding: 0 10px;">
+          “dan jika mba pernah menyakiti nova dan nova ngga pernah memberitahu mba tentang itu, mba minta maaf yaa.”
+        </p>
+<div style="margin-bottom: 30px;">
+<span class="heart-pulse" style="font-size: 28px; color: var(--warm-gold);">♡</span>
+<div style="font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--lavender); margin-top: 6px;">
+            
+          </div>
+</div>
+<div>
+<button class="btn-subtle" onclick="goToPage(6)" style="padding: 14px 34px; font-size: 14px; border-color: rgba(246, 199, 106, 0.4);">
+<span>TURN THE LAST PAGE ♡</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- PAGE 6: THE FINAL WISH                                                   -->
+<!-- ========================================================================= -->
+<section class="page-container" id="page6">
+<div style="max-width: 820px; width: 100%; text-align: center; margin: auto;">
+<div style="margin-bottom: 16px;">
+<span style="font-size: 42px;">🌙</span>
+</div>
+<p style="font-size: 12px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--lavender); margin-bottom: 8px;">
+        HAPPY 19TH BIRTHDAY
+      </p>
+<h1 class="font-cinzel" style="font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 700; color: #FFF4E8; text-shadow: 0 0 40px rgba(246, 199, 106, 0.35); margin-bottom: 24px;">
+        Nova Amelia Putri
+      </h1>
+<div class="glass-card" style="padding: 40px 26px; margin-bottom: 36px; border: 1px solid rgba(246, 199, 106, 0.35);">
+<p class="font-cinzel" style="font-size: clamp(1.4rem, 3.5vw, 2.2rem); font-weight: 700; color: var(--warm-gold); letter-spacing: 0.05em; line-height: 1.5; margin-bottom: 20px; text-shadow: 0 0 20px rgba(246, 199, 106, 0.3);">
+          “SEMOGA SEMUA INDAH YANG KAU IMPIKAN DIWUJUDKAN SEMESTA”
+        </p>
+<div style="width: 60px; height: 1px; background: rgba(246, 199, 106, 0.4); margin: 20px auto;"></div>
+<p class="font-script" style="font-size: clamp(1.6rem, 4vw, 2.4rem); color: #FFF4E8;">
+           <span style="color: var(--warm-gold);">♥</span>
+</p>
+</div>
+<!-- Final Actions -->
+<div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
+<button class="btn-gold" onclick="goToPage(1)">
+<i data-lucide="rotate-ccw" style="width: 16px; height: 16px;"></i>
+<span>REPLAY OUR LITTLE STORY</span>
+</button>
+</div>
+<div style="margin-top: 40px; font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--lavender); opacity: 0.7;">
+        ☆ — ☽ — ☆<br/>
+        Nova Amelia Putri • 19th<br/>
+      </div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- VIDEO MODAL (POPUP PLAYER)                                               -->
+<!-- ========================================================================= -->
+<div id="videoModal" style="display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(5, 7, 25, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); justify-content: center; align-items: center; padding: 20px;">
+<div class="glass-card" style="max-width: 680px; width: 100%; padding: 20px; border-color: var(--warm-gold);">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+<h4 class="font-serif" id="modalTitle" style="color: var(--warm-gold); font-size: 1.2rem;">Memory Video</h4>
+<button onclick="closeMockVideo()" style="background: none; border: none; color: #FFF4E8; cursor: pointer; font-size: 20px;">✕</button>
+</div>
+<div style="position: relative; aspect-ratio: 16/9; background: #000; border-radius: 12px; overflow: hidden;">
+<video
+    controls
+    id="activeModalVideo"
+    style="width: 100%; height: 100%; object-fit: contain;"
+>
+    Browser tidak mendukung video player.
+</video>
+</div>
+<p style="font-size: 12px; color: var(--lavender); margin-top: 10px; text-align: center;">
+        Sentuh layar atau tombol kontrol untuk memutar &amp; membesarkan volume.
+      </p>
+</div>
+</div>
+<!-- ========================================================================= -->
+<!-- SCRIPTS & LOGIC                                                          -->
+<!-- ========================================================================= -->
+<script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // 1. Navigation Flow
+    let currentPage = 1;
+    function goToPage(pageNumber) {
+      const currentElem = document.getElementById('page' + currentPage);
+      const nextElem = document.getElementById('page' + pageNumber);
+      
+      if (currentElem) {
+        currentElem.classList.remove('active');
+      }
+      
+      setTimeout(() => {
+        if (nextElem) {
+          nextElem.classList.add('active');
+          currentPage = pageNumber;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 300);
+
+      // Auto start music on first transition if not playing
+      if (pageNumber > 1 && isAudioPaused) {
+        playMusic();
+      }
+    }
+
+    // 2. Interactive Candle Blow Logic
+    function blowCandle() {
+      const flame = document.getElementById('flameElem');
+      const smoke = document.getElementById('smokePuff');
+      const wishBox = document.getElementById('wishRevealedBox');
+      const instruction = document.getElementById('candleInstruction');
+
+      if (!flame || flame.style.display === 'none') return;
+
+      // Flame puff out animation
+      flame.style.transition = 'transform 0.4s ease, opacity 0.4s ease';
+      flame.style.transform = 'scale(0.1) rotate(15deg)';
+      flame.style.opacity = '0';
+
+      setTimeout(() => {
+        flame.style.display = 'none';
+        
+        // Smoke rise animation
+        smoke.style.animation = 'smokeAnim 1.6s ease-out forwards';
+
+        if (instruction) instruction.style.display = 'none';
+
+        // Reveal wish
+        setTimeout(() => {
+          wishBox.style.display = 'block';
+          setTimeout(() => {
+            wishBox.style.opacity = '1';
+          }, 50);
+        }, 600);
+
+      }, 400);
+    }
+
+    
+
+// 3. Countdown: 29 November 2026, 00:00 WIB
+const targetDate = new Date('2026-11-29T00:00:00+07:00').getTime();
+
+const TEST_MODE = new URLSearchParams(window.location.search)
+    .get('test') === 'true';
+
+function updateCountdown() {
+    const now = Date.now();
+    const distance = targetDate - now;
+
+    const openButton = document.getElementById('btnOpenSurprise');
+    const waitingMessage = document.getElementById('waitingMessage');
+
+    // Tombol muncul jika waktu sudah tiba ATAU mode testing aktif
+    const isUnlocked = distance <= 0 || TEST_MODE;
+
+    openButton.style.display = isUnlocked ? 'inline-flex' : 'none';
+    waitingMessage.style.display = isUnlocked ? 'none' : 'block';
+
+    // Jika waktu ulang tahun sudah tiba
+    if (distance <= 0) {
+        document.getElementById('cdDays').innerText = '00';
+        document.getElementById('cdHours').innerText = '00';
+        document.getElementById('cdMinutes').innerText = '00';
+        document.getElementById('cdSeconds').innerText = '00';
+        return;
+    }
+
+    // Countdown tetap berjalan
+    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+    document.getElementById('cdDays').innerText = String(days).padStart(2, '0');
+    document.getElementById('cdHours').innerText = String(hours).padStart(2, '0');
+    document.getElementById('cdMinutes').innerText = String(minutes).padStart(2, '0');
+    document.getElementById('cdSeconds').innerText = String(seconds).padStart(2, '0');
+}
+
+setInterval(updateCountdown, 1000);
+updateCountdown();
+
+
+    // 4. Background Starry Sky Canvas Particle System
+    const canvas = document.getElementById('stars-canvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      initStars();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function initStars() {
+      stars = [];
+      const numStars = Math.floor((canvas.width * canvas.height) / 3800);
+      for (let i = 0; i < numStars; i++) {
+        stars.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          radius: Math.random() * 1.5 + 0.3,
+          alpha: Math.random(),
+          speed: Math.random() * 0.015 + 0.005,
+          gold: Math.random() > 0.8
+        });
+      }
+    }
+
+    function animateStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        s.alpha += s.speed;
+        if (s.alpha > 1 || s.alpha < 0.1) {
+          s.speed = -s.speed;
+        }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+        ctx.fillStyle = s.gold ? `rgba(246, 199, 106, ${s.alpha})` : `rgba(255, 244, 232, ${s.alpha})`;
+        ctx.shadowBlur = s.gold ? 8 : 4;
+        ctx.shadowColor = s.gold ? '#F6C76A' : '#A99BD8';
+        ctx.fill();
+      }
+      requestAnimationFrame(animateStars);
+    }
+
+    resizeCanvas();
+    animateStars();
+
+    // 5. Audio Player Toggle
+    const audio = document.getElementById('bgAudio');
+    const musicBtn = document.getElementById('musicToggleBtn');
+    let isAudioPaused = true;
+
+    function playMusic() {
+      audio.play().then(() => {
+        isAudioPaused = false;
+        musicBtn.classList.remove('paused');
+      }).catch(() => {
+        // Autoplay policy prevented
+      });
+    }
+
+    musicBtn.addEventListener('click', () => {
+      if (isAudioPaused) {
+        audio.play().then(() => {
+          isAudioPaused = false;
+          musicBtn.classList.remove('paused');
+        }).catch(err => console.log(err));
+      } else {
+        audio.pause();
+        isAudioPaused = true;
+        musicBtn.classList.add('paused');
+      }
+    });
+
+    // Start with paused class visually until user taps
+    musicBtn.classList.add('paused');
+
+    // 6. Video Modal Popup
+    const videoModal = document.getElementById('videoModal');
+    const modalVideo = document.getElementById('activeModalVideo');
+    const modalTitle = document.getElementById('modalTitle');
+
+    function playMockVideo(title, videoSrc) {
+    modalTitle.innerText = title;
+    videoModal.style.display = 'flex';
+
+    modalVideo.src = videoSrc;
+    modalVideo.load();
+
+    modalVideo.play().catch(() => {});
+}
+
+    function closeMockVideo() {
+      modalVideo.pause();
+      videoModal.style.display = 'none';
+    }
+
+    videoModal.addEventListener('click', (e) => {
+      if (e.target === videoModal) closeMockVideo();
+    });
+
+  </script>
+</body>
+</html>
